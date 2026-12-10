@@ -2081,3 +2081,26 @@ button.nav-signin { padding: 0 10px; font-size: 15px; font-weight: 500; }
 .pd-add, .pd-req-btn, .pd-count { background: #34d399 !important; color: #022c22 !important; }
 .pd-seg .is-on { background: #09090b; color: #fff; }
 .pd-req { border-color: #059669 !important; }
+
+/* Scroll depth (see useParallax in Landing.tsx). `translate` composes with transform. */
+[data-plx] { translate: 0 var(--plx, 0px); will-change: translate; }
+.gx-hero-img { inset: -64px 0; height: calc(100% + 128px); }
+.gx-display img { transform: scale(1.08); }
+.gx-display:hover img { transform: scale(1.12); }
+.gx-card-img img { transform: scale(1.06); }
+.gx-card:hover .gx-card-img img { transform: scale(1.1); }
+/* The dashboard window settles flat as it scrolls into view */
+.gx-window { transform: rotateY(calc(-8deg * (1 - var(--plx-p, 0) * 0.6))) rotateX(calc(4deg * (1 - var(--plx-p, 0) * 0.6))) rotate(calc(-3deg * (1 - var(--plx-p, 0) * 0.6))); transition: transform 0.2s linear; }
+.gx-window-stage:hover .gx-window { transform: rotateY(-2deg) rotateX(1deg) rotate(-1deg); transition-duration: 0.8s; }
+@media (max-width: 760px) { .gx-window, .gx-window-stage:hover .gx-window { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-plx] { translate: none; will-change: auto; }
+  .gx-hero-img { inset: 0; height: 100%; }
+  .gx-window { transform: rotateY(-8deg) rotateX(4deg) rotate(-3deg); }
+}
+/* Enough overscan that a shifted photo never shows an edge */
+.gx-display img { transform: scale(1.1); }
+.gx-display:hover img { transform: scale(1.14); }
+.gx-card-img img { transform: scale(1.12); }
+.gx-card:hover .gx-card-img img { transform: scale(1.16); }
+@media (prefers-reduced-motion: reduce) { .gx-display img, .gx-card-img img { transform: none; } }

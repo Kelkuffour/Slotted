@@ -37,7 +37,8 @@ const expect = (cond, msg) => {
 
 const browser = await chromium.launch();
 async function fresh(viewport = { width: 390, height: 844 }, latency = 0) {
-  const ctx = await browser.newContext({ viewport, timezoneId: 'Africa/Accra' });
+  const { reducedMotion, ...size } = viewport;
+  const ctx = await browser.newContext({ viewport: size, timezoneId: 'Africa/Accra', ...(reducedMotion ? { reducedMotion } : {}) });
   // Demo data "fetch" delay: 0 for the flow tests, real values for the loading tests.
   await ctx.addInitScript((ms) => {
     try {
@@ -325,14 +326,28 @@ await task('T16 Loading fails offline: clear error with retry, then recovers', a
   await ctx.close();
 });
 
-await task('T17 No scroll-linked motion: content stays put while scrolling', async () => {
+await task('T17 Scroll depth: pictures drift, text never moves, and reduced motion turns it off', async () => {
   const { ctx, page } = await fresh({ width: 1440, height: 900 });
   await page.goto(URL + '#home');
-  expect(await page.locator('[data-px], .px-word, .rv').count() === 0, 'scroll effects still on the page');
-  const top = async () => page.evaluate(() => Math.round(document.querySelector('.gx-bento').getBoundingClientRect().top + scrollY));
-  await page.evaluate(() => scrollTo(0, 600)); await page.waitForTimeout(200); const a = await top();
-  await page.evaluate(() => scrollTo(0, 1600)); await page.waitForTimeout(200); const b = await top();
-  expect(a === b, `content moved with scroll (${a} vs ${b})`);
+  await page.waitForTimeout(400);
+  const textTop = () => page.evaluate(() => ['.gx-h1', '#s-clients', '#s-examples', '#s-pricing'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)));
+  const plx = () => page.evaluate(() => [...document.querySelectorAll('[data-plx]')].map((e) => e.style.getPropertyValue('--plx')));
+  const a = await textTop(); const pa = await plx();
+  await page.evaluate(() => scrollTo(0, 1600)); await page.waitForTimeout(300);
+  const b = await textTop(); const pb = await plx();
+  expect(JSON.stringify(a) === JSON.stringify(b), `text moved with scroll (${a} vs ${b})`);
+  expect(JSON.stringify(pa) !== JSON.stringify(pb), 'pictures did not drift');
+  expect(pb.every((v) => !v || Math.abs(parseFloat(v)) <= 60), `a picture moved more than 60px (${pb})`);
+  const shown = await page.evaluate(() => {
+    const img = document.querySelector('.gx-card-img img'); const box = img.parentElement.getBoundingClientRect(); const r = img.getBoundingClientRect();
+    return r.top <= box.top + 0.5 && r.bottom >= box.bottom - 0.5;
+  });
+  expect(shown, 'a card photo shows an edge when it drifts');
+  const { ctx: c2, page: rm } = await fresh({ width: 1440, height: 900, reducedMotion: 'reduce' });
+  await rm.goto(URL + '#home');
+  await rm.evaluate(() => scrollTo(0, 1600)); await rm.waitForTimeout(300);
+  expect((await rm.evaluate(() => [...document.querySelectorAll('[data-plx]')].every((e) => !e.style.getPropertyValue('--plx')))), 'parallax runs with reduced motion on');
+  await c2.close();
   await ctx.close();
 });
 

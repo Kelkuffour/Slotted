@@ -91,7 +91,38 @@ function Nav() {
   );
 }
 
+// Scroll depth: pictures (never text) drift at their own speed while their section is on
+// screen. Each [data-plx] element gets --plx (px) and --plx-p (0–1, how far into view).
+// Moves only with the CSS `translate` property, so hover and tilt transforms still work.
+function useParallax() {
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = [...document.querySelectorAll<HTMLElement>('[data-plx]')];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = innerHeight;
+      const soft = innerWidth < 760 ? 0.5 : 1;
+      for (const el of els) {
+        const box = (el.closest('section, li') || el).getBoundingClientRect();
+        if (box.bottom < -200 || box.top > vh + 200) continue;
+        const speed = Number(el.dataset.plx) || 0;
+        const max = (Number(el.dataset.plxMax) || 60) * soft;
+        const d = box.top + box.height / 2 - vh / 2;
+        el.style.setProperty('--plx', `${Math.max(-max, Math.min(max, -d * speed)).toFixed(1)}px`);
+        el.style.setProperty('--plx-p', Math.max(0, Math.min(1, (vh - box.top) / (vh * 0.9))).toFixed(3));
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+}
+
 export function Landing() {
+  useParallax();
   const store = useStore();
   const kofi = getBusiness('kofi-cuts', store)!;
   const braids = PHOTOS['adjoa-braids'];
@@ -102,8 +133,8 @@ export function Landing() {
       <Nav />
 
       <section className="gx-hero gx-dark" aria-labelledby="hero-h">
-        {barber && <img className="gx-hero-img" src={barber.src} alt="" aria-hidden="true" />}
-        <span className="gx-bigword" aria-hidden="true">BOOKED</span>
+        {barber && <img className="gx-hero-img" src={barber.src} alt="" aria-hidden="true" data-plx="0.3" data-plx-max="60" />}
+        <span className="gx-bigword" aria-hidden="true" data-plx="0.45" data-plx-max="60">BOOKED</span>
         <div className="gx-hero-in">
           <div className="gx-hero-copy gx-rise">
             <p className="gx-label is-emerald">Online booking for small businesses</p>
@@ -136,7 +167,7 @@ export function Landing() {
           </ul>
         </div>
         <figure className="gx-display">
-          {braids && <img src={braids.src} alt={braids.alt} loading="lazy" decoding="async" />}
+          {braids && <img src={braids.src} alt={braids.alt} loading="lazy" decoding="async" data-plx="0.08" data-plx-max="28" />}
           <figcaption className="gx-glass gx-today">
             <div className="gx-today-top">
               <b>Today at Kofi Cuts</b>
@@ -169,12 +200,12 @@ export function Landing() {
           </ol>
         </div>
         <figure className="gx-window-stage">
-          <div className="gx-window">
+          <div className="gx-window" data-plx="0.08" data-plx-max="36">
             <div className="gx-window-bar"><i /><i /><i /><span>slotted.app/dashboard</span></div>
             <div className="gx-window-body"><HeroDashboard biz={kofi} dayCount={4} /></div>
           </div>
-          <p className="gx-glass gx-snippet">Ama Mensah booked a skin fade, 10:45 am</p>
-          <p className="gx-bounce"><span className="gx-dot" />New booking</p>
+          <p className="gx-glass gx-snippet" data-plx="0.2" data-plx-max="60">Ama Mensah booked a skin fade, 10:45 am</p>
+          <p className="gx-bounce" data-plx="0.14" data-plx-max="48"><span className="gx-dot" />New booking</p>
           <figcaption className="sr-only">The owner dashboard showing Kofi Cuts' week, with a new online booking arriving.</figcaption>
         </figure>
       </section>
@@ -192,7 +223,7 @@ export function Landing() {
             return (
               <li key={b.slug} className="gx-card">
                 <div className="gx-card-img">
-                  {ph ? <img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" /> : <span className="gx-card-mark"><TradeMark trade={b.trade} size={64} /></span>}
+                  {ph ? <img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" data-plx="0.05" data-plx-max="12" /> : <span className="gx-card-mark"><TradeMark trade={b.trade} size={64} /></span>}
                   <h3>{b.name}</h3>
                 </div>
                 <div className="gx-card-body">
@@ -230,7 +261,7 @@ export function Landing() {
       </section>
 
       <section className="gx-sec gx-final gx-dark" aria-labelledby="s-final">
-        <span className="gx-bigword is-final" aria-hidden="true">SLOTTED</span>
+        <span className="gx-bigword is-final" aria-hidden="true" data-plx="0.2" data-plx-max="60">SLOTTED</span>
         <p className="gx-label is-emerald">Get started</p>
         <h2 id="s-final" className="gx-h2">Let clients book themselves</h2>
         <p className="gx-lede">Send us your price list and opening hours. Clients start booking themselves, and you get your evenings back.</p>
