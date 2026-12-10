@@ -185,7 +185,7 @@ export function Landing() {
         </figure>
       </section>
 
-      <section id="clients" className="gx-sec gx-block gx-dark" aria-labelledby="s-clients">
+      <section id="clients" className="gx-sec gx-block gx-light" aria-labelledby="s-clients">
         <div className="gx-block-copy">
           <p className="gx-label is-emerald">For your clients</p>
           <h2 id="s-clients" className="gx-h2">Booked in under a minute</h2>
@@ -260,13 +260,13 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="gx-sec gx-final gx-dark" aria-labelledby="s-final">
+      <section className="gx-sec gx-final gx-light" aria-labelledby="s-final">
         <span className="gx-bigword is-final" aria-hidden="true" data-plx="0.2" data-plx-max="60">SLOTTED</span>
         <p className="gx-label is-emerald">Get started</p>
         <h2 id="s-final" className="gx-h2">Let clients book themselves</h2>
         <p className="gx-lede">Send us your price list and opening hours. Clients start booking themselves, and you get your evenings back.</p>
         <div className="gx-final-actions">
-          <ActionButton onClick={() => openAuth('signup')}>{CTA_LABEL}</ActionButton>
+          <ActionButton onClick={() => openAuth('signup')} tone="dark">{CTA_LABEL}</ActionButton>
           <button type="button" className="gx-textlink" onClick={() => openAuth('login')}>Log in</button>
         </div>
       </section>

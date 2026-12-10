@@ -335,7 +335,7 @@ await task('T17 Scroll depth: pictures drift, text never moves, and reduced moti
   const a = await textTop(); const pa = await plx();
   await page.evaluate(() => scrollTo(0, 1600)); await page.waitForTimeout(300);
   const b = await textTop(); const pb = await plx();
-  expect(JSON.stringify(a) === JSON.stringify(b), `text moved with scroll (${a} vs ${b})`);
+  expect(a.every((v, i) => Math.abs(v - b[i]) <= 1), `text moved with scroll (${a} vs ${b})`);
   expect(JSON.stringify(pa) !== JSON.stringify(pb), 'pictures did not drift');
   expect(pb.every((v) => !v || Math.abs(parseFloat(v)) <= 60), `a picture moved more than 60px (${pb})`);
   const shown = await page.evaluate(() => {

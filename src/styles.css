@@ -2104,3 +2104,41 @@ button.nav-signin { padding: 0 10px; font-size: 15px; font-weight: 500; }
 .gx-card-img img { transform: scale(1.12); }
 .gx-card:hover .gx-card-img img { transform: scale(1.16); }
 @media (prefers-reduced-motion: reduce) { .gx-display img, .gx-card-img img { transform: none; } }
+
+/* ===== Lighter feel: one dark moment (the hero), airy light sections ===== */
+.gx { --gx-pad: clamp(10px, 1.4vw, 20px); }
+.gx > section + section, .gx > section + footer { margin-top: clamp(16px, 2vw, 28px); }
+.gx-sec { padding-block: clamp(80px, 9vw, 144px); }
+.gx-h1, .gx-h2 { font-weight: 500; letter-spacing: -0.04em; }
+.gx-body, .gx-lede, .gx-steps p, .gx-card-body p { line-height: 1.7; }
+
+/* Hero: same photo, lifted */
+.gx-hero-img { opacity: 0.75; }
+.gx-hero::before { background: linear-gradient(90deg, rgb(9 9 11 / 0.6) 0%, rgb(9 9 11 / 0.08) 65%), linear-gradient(180deg, rgb(9 9 11 / 0.2) 0%, rgb(9 9 11 / 0.7) 100%); }
+.gx-hero .auth { background: rgb(255 255 255 / 0.1); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-color: rgb(255 255 255 / 0.16); box-shadow: 0 24px 64px -40px rgb(0 0 0 / 0.6); }
+.gx-hero .auth-field input { background: rgb(255 255 255 / 0.1); }
+.gx-facts li { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.14); }
+
+/* Light sections */
+.gx-light { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--gx-r); background: #fff; color: var(--gx-ink); border: 1px solid #ececef; }
+.gx-light .gx-h2 { color: var(--gx-ink); }
+.gx-light .gx-lede { color: var(--gx-body); font-weight: 400; }
+.gx-light .gx-label.is-emerald { color: #047857; }
+.gx-block.gx-light { background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%); }
+.gx-block.gx-light::before { background-image: linear-gradient(rgb(9 9 11 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(9 9 11 / 0.035) 1px, transparent 1px); }
+.gx-light .gx-steps li { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid #ececef; box-shadow: 0 1px 2px rgb(9 9 11 / 0.03); }
+.gx-light .gx-step-n { color: #047857; }
+.gx-light .gx-steps p { color: var(--gx-body); }
+.gx-light .gx-window { border-color: #e4e4e7; box-shadow: 0 32px 80px -40px rgb(9 9 11 / 0.28); }
+.gx-light .gx-snippet { background: rgb(255 255 255 / 0.85); color: var(--gx-ink); border-color: #e4e4e7; box-shadow: 0 12px 32px -16px rgb(9 9 11 / 0.25); }
+.gx-final.gx-light .gx-bigword { color: var(--gx-ink); opacity: 0.035; }
+.gx-final.gx-light .gx-textlink { color: var(--gx-body); }
+.gx-final.gx-light .gx-textlink:hover { color: var(--gx-ink); }
+
+/* Softer edges everywhere */
+.gx-card { border-color: #ececef; box-shadow: 0 1px 2px rgb(9 9 11 / 0.03); }
+.gx-feat-ic { border-color: #ececef; }
+.gx-display { box-shadow: 0 24px 64px -40px rgb(9 9 11 / 0.3); }
+.gx-foot-bottom { border-top-color: #ececef; }
+.gx-hero .gx-lede { color: #d4d4d8; }
+.gx-h1 span + span { color: rgb(255 255 255 / 0.68); }
